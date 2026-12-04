@@ -746,6 +746,9 @@ function fmtMin(ms) {
 
   const pct = (x) => `${Math.round(x * 100)} %`;
   // ms → «9,6 s». TRUNCA a una décima (no redondea): 9 999 ms es «9,9 s», nunca «10 s», que contradiría «menos de 10 s».
+  // dd/mm/aaaa en los dos idiomas, igual que los campos de fecha de Recuerdos (D-029).
+  // "en-GB" y no "en-US": en-US daría 11/14/2026 (mes primero) y en-GB rellena con ceros (04/12/2026).
+  const fmtDate = (ms) => new Date(ms).toLocaleDateString("en-GB");
   const fmtSec = (ms) => t("timeSec", { s: (Math.floor(ms / 100) / 10).toLocaleString(LOCALE === "es" ? "es-ES" : "en-US") });
   const median = (xs) => {
     if (!xs.length) return null;
@@ -1359,7 +1362,7 @@ function fmtMin(ms) {
     const w = previousWindow(store, range, now);
     const legend = w
       ? t("trendsLegend", { period: VS[range] })
-      : t("trendsIncomplete", { date: new Date(store.observingSince).toLocaleDateString() });
+      : t("trendsIncomplete", { date: fmtDate(store.observingSince) });
     return { w, legend: el("div", legend, SUB) };
   }
 
@@ -1481,7 +1484,7 @@ function fmtMin(ms) {
     actions.append(button(t("btnExport"), OFF, () => exportStore(store).then(() => update())), button(t("btnImport"), OFF, () => file.click()), del, file);
     foot.append(info, actions);
     const update = () =>
-      (info.textContent = t("footerObserving", { date: new Date(store.observingSince).toLocaleDateString(), count: store.records.length, records: pluralize(store.records.length, "pluralRecord", "pluralRecords"), backup: backupLine(Number(Spicetify.LocalStorage.get(BACKUP_KEY) ?? NaN), Date.now()) }));
+      (info.textContent = t("footerObserving", { date: fmtDate(store.observingSince), count: store.records.length, records: pluralize(store.records.length, "pluralRecord", "pluralRecords"), backup: backupLine(Number(Spicetify.LocalStorage.get(BACKUP_KEY) ?? NaN), Date.now()) }));
     return { foot, update };
   }
 
@@ -1621,7 +1624,7 @@ function fmtMin(ms) {
     // Tendencias: solo si el periodo anterior también llega a HABITS_MIN (si no, sus cifras no significan nada).
     let { w, legend: trendLegend } = trendSetup(store, range, now);
     const ph = w && habits(w.records, range, w.now);
-    if (w && !ph.enough) trendLegend = el("div", t("trendsIncomplete", { date: new Date(w.now).toLocaleDateString() }), SUB);
+    if (w && !ph.enough) trendLegend = el("div", t("trendsIncomplete", { date: fmtDate(w.now) }), SUB);
     const tr = (cur, prev, kind) => (ph?.enough ? trend(cur, prev, kind) : null);
     const cards = el("div", null, "display:flex;gap:12px;flex-wrap:wrap");
     cards.append(
@@ -1661,7 +1664,6 @@ function fmtMin(ms) {
   }
 
   // ─── Pestaña «Recuerdos» (D-024) ───
-  const fmtDate = (ms) => new Date(ms).toLocaleDateString(LOCALE === "es" ? "es-ES" : "en-US");
   // Clic que redibuja el cuerpo: se aplaza a después de que el clic termine de subir. Si se quitara el
   // elemento pulsado DURANTE el clic, el overlay del PopupModal creería que se pulsó fuera y cerraría (Error #6).
   const later = (fn) => setTimeout(fn, 0);
