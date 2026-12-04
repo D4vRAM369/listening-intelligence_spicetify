@@ -30,6 +30,357 @@
   const SESSION_GAP_MIN = 20; // «Tu semana sonora» (B, D-020): hueco máximo dentro de una misma sesión
 
   // ═══════════════════════════════════════════════════════════════════════
+  // i18n: English default, Spanish only if system locale is Spanish
+  // ═══════════════════════════════════════════════════════════════════════
+  function detectLocale() {
+    // Allow override via env for testing
+    if (typeof process !== "undefined" && process.env && process.env.LISTENING_INTELLIGENCE_LOCALE) {
+      return process.env.LISTENING_INTELLIGENCE_LOCALE;
+    }
+    if (typeof navigator !== "undefined" && navigator.language) {
+      const lang = navigator.language.toLowerCase();
+      if (lang.startsWith("es")) return "es";
+    }
+    return "en";
+  }
+
+  const LOCALE = detectLocale();
+
+  const I18N = {
+    en: {
+      // General
+      extensionName: "Listening Intelligence",
+      loading: "Loading…",
+      recording: "Recording",
+      basicMode: "Basic mode (no IndexedDB)",
+      error: "Error",
+      ok: "OK",
+      cancel: "Cancel",
+      save: "Save",
+      close: "Close",
+
+      // Notifications
+      notifRecording: "Listening Intelligence recording",
+      notifBasicMode: "Listening Intelligence: no database, saving in basic mode",
+      notifReadFailed: "Listening Intelligence: couldn't read history. Today's data saves separately and will merge on Spotify restart",
+      notifWriteFailed: "Listening Intelligence: couldn't save",
+      notifExportOk: "Exported {{count}} listens",
+      notifExportCopied: "Couldn't save file: JSON copied to clipboard",
+      notifImportOk: "Imported {{added}} new listens · {{existing}} already existed{{dropped}}",
+      notifImportCorrupt: "Invalid file: nothing imported",
+      notifWipeOk: "Listening Intelligence data deleted",
+      notifWipeFailed: "Couldn't clear database: history will return on restart. Try deleting again",
+      notifQueueOk: "Added {{count}} tracks to queue",
+      notifQueueFailed: "Couldn't add to queue",
+      notifDropped: " · {{dropped}} discarded as invalid",
+
+      // UI - Tabs
+      tabSummary: "Summary",
+      tabHabits: "How you listen",
+      tabCleanup: "Cleanup",
+      tabMemories: "Memories",
+
+      // UI - Range chips
+      rangeToday: "Today",
+      range7d: "7 days",
+      range30d: "30 days",
+
+      // UI - Summary cards
+      cardListenedMinutes: "minutes listened",
+      cardValidListens: "valid listens",
+      cardSkipped: "skipped",
+      cardSessionSingular: "session",
+      cardSessionPlural: "sessions",
+      cardAvgMax: "avg · max {{max}}",
+      cardStreak: "streak days · record {{best}}",
+      cardOnThisDay: "On this day, {{label}}",
+      cardListeningTo: "You were listening to {{name}} · {{artists}} ({{count}} {{count_plural}})",
+
+      // UI - Top lists
+      topArtists: "Top artists",
+      topTracks: "Top tracks",
+      noValidListens: "No valid listens in this range",
+
+      // UI - Heatmap
+      heatmapLegend: "Each cell is an hour of the day (columns 0h–23h) for each day of the week (rows Mon–Sun). More intense = more minutes of music.",
+      dayLabels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+      cardWeeklySound: "Your weekly sound",
+
+      // UI - Footer
+      footerObserving: "Observing since {{date}} · {{count}} records · {{backup}}",
+      btnExport: "Export",
+      btnImport: "Import",
+      btnDelete: "Delete",
+      btnDeleteConfirm: "Sure? Click again",
+      backupNever: "No backup yet: use Export",
+      backupToday: "Last backup: today",
+      backupYesterday: "Last backup: yesterday",
+      backupDaysAgo: "Last backup: {{days}} days ago",
+
+      // UI - Trends
+      trendsLegend: "Arrows: vs {{period}}.",
+      trendsPeriodToday: "yesterday at this time",
+      trendsPeriod7d: "the previous 7 days (up to this time)",
+      trendsPeriod30d: "the previous 30 days (up to this time)",
+      trendsNoData: "No trends: no music in previous period.",
+      trendsIncomplete: "No trends: not enough history yet (observing since {{date}}).",
+      trendsEqual: "= same",
+
+      // UI - Habits
+      habitsNeedMore: "Needs at least {{min}} listens in this range (you have {{current}}). Try \"7 days\" or \"30 days\".",
+      habitsNoBadges: "No badges in this range: no habit stands out yet.",
+      habitsCalculatedWith: "Calculated with {{n}} listens in this range. Hover a badge to see its rule.",
+      habitsSectionSource: "Where you start music from",
+      habitsCardAttention: "{{completed}} whole, {{partial}} partial, {{skipped}} skipped",
+      habitsCardPatience: "before skipping (median)",
+      habitsCardShuffleOff: "skip without shuffle · with shuffle: {{rate}}",
+      habitsCardShuffleOn: "skip with shuffle · without shuffle: —",
+      habitsCardRepeat: "repeat · {{discover}} discover",
+      badgeFastSkip: "⏭ Fast skipper",
+      badgeFastSkipRule: "When you skip, you do it at {{sec}} (median; under {{threshold}}s)",
+      badgeRepeat: "🔁 Repeat a lot",
+      badgeRepeatRule: "{{pct}} of your valid listens are songs you'd heard before ({{threshold}} or more)",
+      badgeExplore: "🧭 Explorer",
+      badgeExploreRule: "{{pct}} of your valid listens are first-time plays ({{threshold}} or more)",
+      badgeAlbums: "💿 Album listener",
+      badgeAlbumsRule: "{{pct}} of what you play comes from albums ({{threshold}} or more)",
+      badgeShuffleBored: "🎲 Shuffle bores you",
+      badgeShuffleBoredRule: "With shuffle you skip {{onPct}}; without, {{offPct}} ({{gap}} points or more difference)",
+      badgeWholeSongs: "🎧 Listen whole",
+      badgeWholeSongsRule: "You hear {{pct}} of each song on average ({{threshold}} or more)",
+
+      // Source labels
+      sourcePlaylist: "Playlists",
+      sourceAlbum: "Albums",
+      sourceArtist: "Artists",
+      sourceTrack: "Single tracks",
+      sourceOther: "Other (Liked Songs, radio…)",
+
+      // UI - Cleanup
+      cleanupAlwaysSkipped: "🧹 Always skipped",
+      cleanupAlwaysSkippedEmpty: "Appears when you skip the same song {{min}} times without ever listening to it whole.",
+      cleanupMissed: "🔁 You miss them",
+      cleanupMissedEmpty: "Appears when a song you listened to {{minValid}} times or more hasn't played in over {{missedDays}} days.",
+      cleanupPlaylists: "📋 How much you skip in each playlist",
+      cleanupPlaylistsEmpty: "Appears when a playlist reaches {{min}} listens.",
+      cleanupSkipRate: "{{pct}}% skipped ({{skipped}}/{{plays}})",
+      cleanupSkipCount: "⏭ {{skips}}",
+      cleanupMissedStat: "✓ {{valid}} · {{daysAgo}}d ago",
+
+      // UI - Memories
+      memoriesNoDataBefore: "Before {{date}} there's no data: the extension wasn't observing yet.",
+      memoriesNoMusic: "No music played in those dates (or the extension didn't see it).",
+      memoriesTotals: "{{days}} day{{days_plural}} · {{minutes}} · {{valid}} listens · observing since {{since}}",
+      memoriesHeroTitle: "The song of that period",
+      memoriesHeroSubtitle: "{{artists}} · {{count}} listen{{count_plural}} · mostly played in the {{slot}}",
+      memoriesDiscoveriesTitle: "{{title}} · {{count}}",
+      memoriesDiscoveriesMore: "and {{more}} more",
+      memoriesTopTracks: "Top tracks",
+      memoriesTopArtists: "Top artists",
+      memoriesSingleDay: "{{date}}, hour by hour",
+      memoriesMultiDay: "Each bar is a day · click one to see it hour by hour",
+      memoriesBtnQueue: "Add all to queue",
+      memoriesSlotMorning: "morning",
+      memoriesSlotAfternoon: "afternoon",
+      memoriesSlotEvening: "evening",
+      memoriesSlotNight: "night",
+      memoriesSlotDawn: "dawn",
+      memoriesShortcutAll: "All",
+      memoriesShortcutYearAgo: "This month last year",
+      memoriesShortcutLastSummer: "Last summer",
+      onThisDayYearAgo: "a year ago",
+      onThisDayMonthAgo: "a month ago",
+      memoriesShortcutSixMonths: "Last 6 months",
+      memoriesDatePlaceholder: "dd/mm/yyyy",
+
+      // UI - Time formatting
+      timeMinutes: "{{m}} min",
+      timeHoursMinutes: "{{h}}h {{m}}min",
+      timeLessThanMin: "<1 min",
+      timeNone: "—",
+      timeSec: "{{s}}s",
+
+      // Plurals
+      pluralTimes: "times",
+      pluralTime: "time",
+      pluralDays: "days",
+      pluralDay: "day",
+    },
+    es: {
+      // General
+      extensionName: "Listening Intelligence",
+      loading: "Cargando…",
+      recording: "Registrando",
+      basicMode: "Modo básico (sin IndexedDB)",
+      error: "Error",
+      ok: "OK",
+      cancel: "Cancelar",
+      save: "Guardar",
+      close: "Cerrar",
+
+      // Notifications
+      notifRecording: "Listening Intelligence registrando",
+      notifBasicMode: "Listening Intelligence: sin base de datos, guardando en modo básico",
+      notifReadFailed: "Listening Intelligence: no se pudo leer el historial. Lo de hoy se guarda aparte y se unirá al reiniciar Spotify",
+      notifWriteFailed: "Listening Intelligence: no se pudo guardar",
+      notifExportOk: "Exportadas {{count}} escuchas",
+      notifExportCopied: "No se pudo guardar el archivo: JSON copiado al portapapeles",
+      notifImportOk: "Importadas {{added}} escuchas nuevas · {{existing}} ya estaban{{dropped}}",
+      notifImportCorrupt: "Archivo no válido: no se ha importado nada",
+      notifWipeOk: "Datos de Listening Intelligence borrados",
+      notifWipeFailed: "No se pudo vaciar la base de datos: el historial volverá al reiniciar. Prueba a borrar otra vez",
+      notifQueueOk: "Añadidas {{count}} canciones a la cola",
+      notifQueueFailed: "No se pudo añadir a la cola",
+      notifDropped: " · {{dropped}} descartadas por inválidas",
+
+      // UI - Tabs
+      tabSummary: "Resumen",
+      tabHabits: "Cómo escuchas",
+      tabCleanup: "Limpieza",
+      tabMemories: "Recuerdos",
+
+      // UI - Range chips
+      rangeToday: "Hoy",
+      range7d: "7 días",
+      range30d: "30 días",
+
+      // UI - Summary cards
+      cardListenedMinutes: "minutos escuchados",
+      cardValidListens: "escuchas válidas",
+      cardSkipped: "saltadas",
+      cardSessionSingular: "sesión",
+      cardSessionPlural: "sesiones",
+      cardAvgMax: "de media · máx. {{max}}",
+      cardStreak: "días seguidos · récord {{best}}",
+      cardOnThisDay: "Tal día como hoy, {{label}}",
+      cardListeningTo: "Escuchabas {{name}} · {{artists}} ({{count}} {{count_plural}})",
+
+      // UI - Top lists
+      topArtists: "Top artistas",
+      topTracks: "Top pistas",
+      noValidListens: "Sin escuchas válidas en este rango",
+
+      // UI - Heatmap
+      heatmapLegend: "Cada casilla es una hora del día (columnas 0 h – 23 h) de cada día de la semana (filas L – D). Más intensa = más minutos de música.",
+      dayLabels: ["L", "M", "X", "J", "V", "S", "D"],
+      cardWeeklySound: "Tu semana sonora",
+
+      // UI - Footer
+      footerObserving: "Observando desde {{date}} · {{count}} registros · {{backup}}",
+      btnExport: "Exportar",
+      btnImport: "Importar",
+      btnDelete: "Borrar",
+      btnDeleteConfirm: "¿Seguro? Pulsa otra vez",
+      backupNever: "Sin copia de seguridad todavía: usa Exportar",
+      backupToday: "Última copia: hoy",
+      backupYesterday: "Última copia: ayer",
+      backupDaysAgo: "Última copia: hace {{days}} días",
+
+      // UI - Trends
+      trendsLegend: "Flechas: frente a {{period}}.",
+      trendsPeriodToday: "ayer a esta hora",
+      trendsPeriod7d: "los 7 días anteriores (hasta esta hora)",
+      trendsPeriod30d: "los 30 días anteriores (hasta esta hora)",
+      trendsNoData: "Sin tendencias: en el periodo anterior no sonó música.",
+      trendsIncomplete: "Sin tendencias: aún no hay un periodo anterior completo (observando desde {{date}}).",
+      trendsEqual: "= igual",
+
+      // UI - Habits
+      habitsNeedMore: "Necesita al menos {{min}} escuchas en este rango (llevas {{current}}). Prueba con «7 días» o «30 días».",
+      habitsNoBadges: "Sin insignias en este rango: ningún hábito destaca todavía.",
+      habitsCalculatedWith: "Calculado con {{n}} escuchas de este rango. Pasa el ratón por una insignia para ver su regla.",
+      habitsSectionSource: "Desde dónde pones la música",
+      habitsCardAttention: "{{completed}} enteras, {{partial}} a medias, {{skipped}} saltadas",
+      habitsCardPatience: "antes de saltar (mediana)",
+      habitsCardShuffleOff: "saltas sin aleatorio · con aleatorio: {{rate}}",
+      habitsCardShuffleOn: "saltas con aleatorio · sin aleatorio: —",
+      habitsCardRepeat: "repites · {{discover}} descubres",
+      badgeFastSkip: "⏭ Saltas rápido",
+      badgeFastSkipRule: "Cuando saltas, lo haces a los {{sec}} (mediana; menos de {{threshold}} s)",
+      badgeRepeat: "🔁 Repites mucho",
+      badgeRepeatRule: "{{pct}} de tus escuchas válidas son canciones que ya habías escuchado ({{threshold}} o más)",
+      badgeExplore: "🧭 Exploras",
+      badgeExploreRule: "{{pct}} de tus escuchas válidas son primeras veces ({{threshold}} o más)",
+      badgeAlbums: "💿 Oyente de álbumes",
+      badgeAlbumsRule: "{{pct}} de lo que escuchas sale de álbumes ({{threshold}} o más)",
+      badgeShuffleBored: "🎲 El aleatorio te aburre",
+      badgeShuffleBoredRule: "Con aleatorio saltas el {{onPct}}; sin él, el {{offPct}} ({{gap}} puntos o más de diferencia)",
+      badgeWholeSongs: "🎧 Escuchas entero",
+      badgeWholeSongsRule: "Oyes de media el {{pct}} de cada canción ({{threshold}} o más)",
+
+      // Source labels
+      sourcePlaylist: "Playlists",
+      sourceAlbum: "Álbumes",
+      sourceArtist: "Artistas",
+      sourceTrack: "Canciones sueltas",
+      sourceOther: "Otros (Tus me gusta, radio…)",
+
+      // UI - Cleanup
+      cleanupAlwaysSkipped: "🧹 Siempre las saltas",
+      cleanupAlwaysSkippedEmpty: "Aparece cuando saltas la misma canción {{min}} veces sin escucharla nunca entera.",
+      cleanupMissed: "🔁 Las echas de menos",
+      cleanupMissedEmpty: "Aparece cuando una canción que escuchaste {{minValid}} veces o más lleva más de {{missedDays}} días sin sonar.",
+      cleanupPlaylists: "📋 Cuánto saltas en cada playlist",
+      cleanupPlaylistsEmpty: "Aparece cuando una playlist suma {{min}} escuchas.",
+      cleanupSkipRate: "{{pct}} % saltadas ({{skipped}}/{{plays}})",
+      cleanupSkipCount: "⏭ {{skips}}",
+      cleanupMissedStat: "✓ {{valid}} · hace {{daysAgo}} d",
+
+      // UI - Memories
+      memoriesNoDataBefore: "Antes del {{date}} no hay datos: la extensión aún no observaba.",
+      memoriesNoMusic: "En esas fechas no sonó música (o la extensión no la vio).",
+      memoriesTotals: "{{days}} día{{days_plural}} · {{minutes}} · {{valid}} escuchas · observado desde {{since}}",
+      memoriesHeroTitle: "La canción de ese periodo",
+      memoriesHeroSubtitle: "{{artists}} · {{count}} escucha{{count_plural}} · sonó sobre todo de {{slot}}",
+      memoriesDiscoveriesTitle: "{{title}} · {{count}}",
+      memoriesDiscoveriesMore: "y {{more}} más",
+      memoriesTopTracks: "Top pistas",
+      memoriesTopArtists: "Top artistas",
+      memoriesSingleDay: "{{date}}, hora a hora",
+      memoriesMultiDay: "Cada barra es un día · pulsa una para verlo hora a hora",
+      memoriesBtnQueue: "Poner todo en la cola",
+      memoriesSlotMorning: "mañana",
+      memoriesSlotAfternoon: "tarde",
+      memoriesSlotEvening: "tarde",
+      memoriesSlotNight: "noche",
+      memoriesSlotDawn: "madrugada",
+      memoriesShortcutAll: "Todo",
+      memoriesShortcutYearAgo: "Este mes hace un año",
+      memoriesShortcutLastSummer: "Verano pasado",
+      onThisDayYearAgo: "hace un año",
+      onThisDayMonthAgo: "hace un mes",
+      memoriesShortcutSixMonths: "Últimos 6 meses",
+      memoriesDatePlaceholder: "dd/mm/aaaa",
+
+      // UI - Time formatting
+      timeMinutes: "{{m}} min",
+      timeHoursMinutes: "{{h}} h {{m}} min",
+      timeLessThanMin: "<1 min",
+      timeNone: "—",
+      timeSec: "{{s}} s",
+
+      // Plurals
+      pluralTimes: "veces",
+      pluralTime: "vez",
+      pluralDays: "días",
+      pluralDay: "día",
+    }
+  };
+
+  function t(key, params = {}) {
+    const dict = I18N[LOCALE] || I18N.en;
+    let str = dict[key] || key;
+    for (const [k, v] of Object.entries(params)) {
+      str = str.replace(new RegExp(`\\{\\{${k}\\}\\}`, "g"), v);
+    }
+    return str;
+  }
+
+  function pluralize(count, singularKey, pluralKey) {
+    return count === 1 ? t(singularKey) : t(pluralKey);
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════
   // LÓGICA PURA: no toca Spotify, ni el disco, ni Date.now(). Se prueba con Node.
   // ═══════════════════════════════════════════════════════════════════════
 
@@ -281,9 +632,9 @@
   const BACKUP_KEY = PREFIX + "lastBackup";
   const RANGE_KEY = PREFIX + "range"; // último rango elegido (Hoy / 7 días / 30 días): sobrevive a reiniciar Spotify
   function backupLine(lastBackupAt, now) {
-    if (!Number.isFinite(lastBackupAt)) return "Sin copia de seguridad todavía: usa Exportar";
+    if (!Number.isFinite(lastBackupAt)) return t("backupNever");
     const days = Math.round((dayStart(now) - dayStart(lastBackupAt)) / 86400000); // round: un día de 23 o 25 h sigue siendo 1
-    return days <= 0 ? "Última copia: hoy" : days === 1 ? "Última copia: ayer" : `Última copia: hace ${days} días`;
+    return days <= 0 ? t("backupToday") : days === 1 ? t("backupYesterday") : t("backupDaysAgo", { days });
   }
 
   // Lote confirmado por IndexedDB → fuera de `unsaved`. Por `id`: si otro lote ya lo había quitado, no se
@@ -300,14 +651,14 @@
 
   // ─── Tu semana sonora (B) ───
 
-  // ms → texto. «—» si no sonó nada; «<1 min» si sonó algo pero redondearía a 0 (una celda coloreada
-  // no puede decir «0 min»); si no, «12 min» o «1 h 5 min».
-  function fmtMin(ms) {
-    if (!ms) return "—";
-    const m = Math.round(ms / 60000);
-    if (m === 0) return "<1 min";
-    return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
-  }
+// ms → texto. «—» si no sonó nada; «<1 min» si sonó algo pero redondearía a 0 (una celda coloreada
+// no puede decir «0 min»); si no, «12 min» o «1 h 5 min».
+function fmtMin(ms) {
+  if (!ms) return t("timeNone");
+  const m = Math.round(ms / 60000);
+  if (m === 0) return t("timeLessThanMin");
+  return m < 60 ? t("timeMinutes", { m }) : t("timeHoursMinutes", { h: Math.floor(m / 60), m: m % 60 });
+}
 
   // Medianoche local del día de `ts`, y desplazar N días por CALENDARIO (setDate: un día de 23 o 25 h no descuadra).
   function dayStart(ts) {
@@ -373,7 +724,7 @@
 
   const pct = (x) => `${Math.round(x * 100)} %`;
   // ms → «9,6 s». TRUNCA a una décima (no redondea): 9 999 ms es «9,9 s», nunca «10 s», que contradiría «menos de 10 s».
-  const fmtSec = (ms) => `${(Math.floor(ms / 100) / 10).toLocaleString("es-ES")} s`;
+  const fmtSec = (ms) => t("timeSec", { s: (Math.floor(ms / 100) / 10).toLocaleString(LOCALE === "es" ? "es-ES" : "en-US") });
   const median = (xs) => {
     if (!xs.length) return null;
     const a = [...xs].sort((x, y) => x - y), m = a.length >> 1; // >> 1 = dividir entre 2 sin decimales
@@ -436,18 +787,18 @@
     // Insignias: cada una lleva su regla y su cifra (explicable, no «personalidad»).
     const b = [];
     if (h.patienceMs != null && h.patienceMs < FAST_SKIP_S * 1000)
-      b.push({ id: "fastSkip", label: "⏭ Saltas rápido", rule: `Cuando saltas, lo haces a los ${fmtSec(h.patienceMs)} (mediana; menos de ${FAST_SKIP_S} s)` });
+      b.push({ id: "fastSkip", label: t("badgeFastSkip"), rule: t("badgeFastSkipRule", { sec: fmtSec(h.patienceMs), fastSkipS: FAST_SKIP_S }) });
     if (h.repeatShare != null && h.repeatShare >= REPEAT_HIGH)
-      b.push({ id: "repeat", label: "🔁 Repites mucho", rule: `${pct(h.repeatShare)} de tus escuchas válidas son canciones que ya habías escuchado (${pct(REPEAT_HIGH)} o más)` });
+      b.push({ id: "repeat", label: t("badgeRepeat"), rule: t("badgeRepeatRule", { pct: pct(h.repeatShare), threshold: pct(REPEAT_HIGH) }) });
     if (h.repeatShare != null && 1 - h.repeatShare >= EXPLORE_HIGH)
-      b.push({ id: "explore", label: "🧭 Exploras", rule: `${pct(1 - h.repeatShare)} de tus escuchas válidas son primeras veces (${pct(EXPLORE_HIGH)} o más)` });
+      b.push({ id: "explore", label: t("badgeExplore"), rule: t("badgeExploreRule", { pct: pct(1 - h.repeatShare), threshold: pct(EXPLORE_HIGH) }) });
     if (sources.album / h.n >= ALBUM_HIGH)
-      b.push({ id: "albums", label: "💿 Oyente de álbumes", rule: `${pct(sources.album / h.n)} de lo que escuchas sale de álbumes (${pct(ALBUM_HIGH)} o más)` });
+      b.push({ id: "albums", label: t("badgeAlbums"), rule: t("badgeAlbumsRule", { pct: pct(sources.album / h.n), threshold: pct(ALBUM_HIGH) }) });
     const { on, off } = h.shuffleSkip;
     if (on != null && off != null && on - off >= SHUFFLE_GAP)
-      b.push({ id: "shuffleBored", label: "🎲 El aleatorio te aburre", rule: `Con aleatorio saltas el ${pct(on)}; sin él, el ${pct(off)} (${Math.round(SHUFFLE_GAP * 100)} puntos o más de diferencia)` });
+      b.push({ id: "shuffleBored", label: t("badgeShuffleBored"), rule: t("badgeShuffleBoredRule", { onPct: pct(on), offPct: pct(off), gap: Math.round(SHUFFLE_GAP * 100) }) });
     if (h.attention != null && h.attention >= WHOLE_HIGH)
-      b.push({ id: "wholeSongs", label: "🎧 Escuchas entero", rule: `Oyes de media el ${pct(h.attention)} de cada canción (${pct(WHOLE_HIGH)} o más)` });
+      b.push({ id: "wholeSongs", label: t("badgeWholeSongs"), rule: t("badgeWholeSongsRule", { pct: pct(h.attention), threshold: pct(WHOLE_HIGH) }) });
     return { ...h, badges: b.slice(0, 4) };
   }
 
@@ -571,7 +922,7 @@
   }
   const ymdToDmy = (ymdStr) => ymdStr.split("-").reverse().join("/");
 
-  const slot = (h) => (h < 6 ? "madrugada" : h < 12 ? "mañana" : h < 20 ? "tarde" : "noche");
+  const slot = (h) => (h < 6 ? t("memoriesSlotDawn") : h < 12 ? t("memoriesSlotMorning") : h < 20 ? t("memoriesSlotAfternoon") : t("memoriesSlotNight"));
 
   // Lo que sonaba entre from y to → los bloques de la pestaña. Pura (no lee el reloj).
   // No inventa pasado: lo anterior al día en que empezó la observación no existe (clippedFrom).
@@ -626,12 +977,12 @@
   // «Tal día como hoy»: el mismo día del calendario hace un año o, si no sonó nada, hace un mes.
   // null si ninguno de los dos tiene música: la tarjeta no aparece (ni un hueco vacío).
   function onThisDay(records, now) {
-    for (const [months, label] of [[-12, "hace un año"], [-1, "hace un mes"]]) {
+    for (const [months, labelKey] of [[-12, "onThisDayYearAgo"], [-1, "onThisDayMonthAgo"]]) {
       const from = dayStart(shiftMonths(now, months));
       const next = new Date(from);
       next.setDate(next.getDate() + 1);
       const track = aggregateBetween(records, from, next.getTime()).topTracks[0];
-      if (track) return { label, track };
+      if (track) return { label: t(labelKey), track };
     }
     return null;
   }
@@ -744,7 +1095,7 @@
         saveFailed = false;
       } catch (e) {
         console.error(TAG, "no se pudo guardar", e);
-        if (!saveFailed) Spicetify.showNotification("Listening Intelligence: no se pudo guardar", true);
+        if (!saveFailed) Spicetify.showNotification(t("notifWriteFailed"), true);
         saveFailed = true;
       }
     }
@@ -763,7 +1114,7 @@
           // NO se sigue con un historial vacío: escribir meta pisaría la fecha de inicio guardada.
           // Esta sesión se guarda en localStorage (modo básico) y se une a IndexedDB en el próximo arranque.
           console.error(TAG, "no se pudo leer IndexedDB; esta sesión va en modo básico", e);
-          Spicetify.showNotification("Listening Intelligence: no se pudo leer el historial. Lo de hoy se guarda aparte y se unirá al reiniciar Spotify", true);
+          Spicetify.showNotification(t("notifReadFailed"), true);
           db = null;
           readFailed = true;
         }
@@ -831,7 +1182,7 @@
         } catch (e) {
           // Lo típico: localStorage lleno (~5 MB). Los datos siguen en memoria; se reintenta en el siguiente evento.
           console.error(TAG, "no se pudo guardar", e);
-          if (!saveFailed) Spicetify.showNotification("Listening Intelligence: no se pudo guardar", true);
+          if (!saveFailed) Spicetify.showNotification(t("notifWriteFailed"), true);
           saveFailed = true;
         }
         return;
@@ -895,7 +1246,7 @@
       core,
     };
     console.log(TAG, "registrando", `${store.records.length} registros`, db ? "(IndexedDB)" : "(modo básico)");
-    if (!readFailed) Spicetify.showNotification(db ? "Listening Intelligence registrando" : "Listening Intelligence: sin base de datos, guardando en modo básico", !db); // D-008
+    if (!readFailed) Spicetify.showNotification(db ? t("notifRecording") : t("notifBasicMode"), !db); // D-008
 
     // Borra SOLO lo nuestro: claves PREFIX (incluye pending, backup: y migrated:) e IndexedDB (RF-11, D-023).
     // Devuelve si se borró TODO (también IndexedDB): el pie avisa de éxito o de error (revisión final, I4).
@@ -947,8 +1298,8 @@
     '<rect x="10.9" y="7.5" width="2.2" height="8.5" rx="1.1"/>' +
     '<rect x="14.3" y="9.5" width="2.2" height="6.5" rx="1.1"/></svg>';
 
-  const RANGES = [["today", "Hoy"], ["7d", "7 días"], ["30d", "30 días"]]; // RF-06
-  const DAYS = ["L", "M", "X", "J", "V", "S", "D"]; // 0 = lunes, como byWeekday
+  const RANGES = [["today", t("rangeToday")], ["7d", t("range7d")], ["30d", t("range30d")]]; // RF-06
+  const DAYS = t("dayLabels"); // 0 = lunes, como byWeekday
   // Estilos reutilizados. Colores SOLO del tema (var(--spice-*)), nunca fijos (D-010).
   const SUB = "color:var(--spice-subtext);font-size:13px";
   const H = "font-weight:700;font-size:14px";
@@ -981,12 +1332,12 @@
   }
 
   // Tendencias: periodo anterior + la leyenda que dice con qué se compara (una sola, no en cada tarjeta).
-  const VS = { today: "ayer a esta hora", "7d": "los 7 días anteriores (hasta esta hora)", "30d": "los 30 días anteriores (hasta esta hora)" };
+  const VS = { today: t("trendsPeriodToday"), "7d": t("trendsPeriod7d"), "30d": t("trendsPeriod30d") };
   function trendSetup(store, range, now) {
     const w = previousWindow(store, range, now);
     const legend = w
-      ? `Flechas: frente a ${VS[range]}.`
-      : `Sin tendencias: aún no hay un periodo anterior completo (observando desde ${new Date(store.observingSince).toLocaleDateString("es-ES")}).`;
+      ? t("trendsLegend", { period: VS[range] })
+      : t("trendsIncomplete", { date: new Date(store.observingSince).toLocaleDateString() });
     return { w, legend: el("div", legend, SUB) };
   }
 
@@ -994,7 +1345,7 @@
   function topList(title, items, label, playable = false) {
     const box = el("div", null, "flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:6px");
     box.append(el("div", title, H));
-    if (!items.length) box.append(el("div", "Sin escuchas válidas en este rango", SUB));
+    if (!items.length) box.append(el("div", t("noValidListens"), SUB));
     const max = items[0]?.count ?? 1;
     for (const it of items) {
       const line = el("div", null, "display:flex;justify-content:space-between;gap:8px;font-size:13px");
@@ -1005,7 +1356,7 @@
     return box;
   }
 
-  const DAY_NAMES = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+  const DAY_NAMES = t("dayNames");
 
   // Bloque 4 (B, D-020): mapa de calor día × hora con totales al margen. Sustituye a las dos barras de D-010.
   // rows = qué días (0 = lunes) se dibujan: los 7, o solo hoy con el rango «Hoy».
@@ -1057,13 +1408,13 @@
       const w = await handle.createWritable();
       await w.write(text);
       await w.close();
-      Spicetify.showNotification(`Exportadas ${store.records.length} escuchas`);
+      Spicetify.showNotification(t("notifExportOk", { count: store.records.length }));
       Spicetify.LocalStorage.set(BACKUP_KEY, String(Date.now())); // solo un archivo guardado cuenta como copia (el portapapeles no)
     } catch (e) {
       if (e?.name === "AbortError") return; // el usuario canceló el diálogo: no es un error
       console.warn(TAG, "no se pudo guardar el archivo; copio al portapapeles", e);
       Spicetify.Platform.ClipboardAPI.copy(text);
-      Spicetify.showNotification("No se pudo guardar el archivo: JSON copiado al portapapeles");
+      Spicetify.showNotification(t("notifExportCopied"));
     }
   }
 
@@ -1089,26 +1440,26 @@
 
     // Borrar en dos clics: el primero arma, el segundo borra. Mismo botón: solo cambia su texto.
     let armed = false;
-    const del = button("Borrar", `${OFF};color:${RED}`, () => {
+    const del = button(t("btnDelete"), `${OFF};color:${RED}`, () => {
       if (!armed) {
         armed = true;
-        del.textContent = "¿Seguro? Pulsa otra vez";
+        del.textContent = t("btnDeleteConfirm");
         return;
       }
       armed = false;
-      del.textContent = "Borrar";
+      del.textContent = t("btnDelete");
       Promise.resolve(wipe()).then((ok) =>
         ok
-          ? Spicetify.showNotification("Datos de Listening Intelligence borrados")
-          : Spicetify.showNotification("No se pudo vaciar la base de datos: el historial volverá al reiniciar. Prueba a borrar otra vez", true)
+          ? Spicetify.showNotification(t("notifWipeOk"))
+          : Spicetify.showNotification(t("notifWipeFailed"), true)
       );
       refresh();
     });
 
-    actions.append(button("Exportar", OFF, () => exportStore(store).then(() => update())), button("Importar", OFF, () => file.click()), del, file);
+    actions.append(button(t("btnExport"), OFF, () => exportStore(store).then(() => update())), button(t("btnImport"), OFF, () => file.click()), del, file);
     foot.append(info, actions);
     const update = () =>
-      (info.textContent = `Observando desde ${new Date(store.observingSince).toLocaleDateString("es-ES")} · ${store.records.length} registros · ${backupLine(Number(Spicetify.LocalStorage.get(BACKUP_KEY) ?? NaN), Date.now())}`);
+      (info.textContent = t("footerObserving", { date: new Date(store.observingSince).toLocaleDateString(), count: store.records.length, backup: backupLine(Number(Spicetify.LocalStorage.get(BACKUP_KEY) ?? NaN), Date.now()) }));
     return { foot, update };
   }
 
@@ -1116,9 +1467,9 @@
   // si se borrara el chip pulsado, el PopupModal cerraría la ventana (Error #6).
   function onThisDayCard({ label, track }) {
     const c = el("div", null, "display:flex;align-items:center;gap:12px;background:var(--spice-card);border-radius:8px;padding:10px 14px");
-    const t = el("div", null, "flex:1;min-width:0");
-    t.append(el("div", `Tal día como hoy, ${label}`, H), el("div", `Escuchabas ${track.name} · ${track.artists} (${track.count} ${track.count === 1 ? "vez" : "veces"})`, `${SUB};${CUT}`));
-    c.append(t, playButton(track.uri));
+    const tx = el("div", null, "flex:1;min-width:0");
+    tx.append(el("div", t("cardOnThisDay", { label }), H), el("div", t("cardListeningTo", { name: track.name, artists: track.artists, count: track.count, count_plural: pluralize(track.count, "pluralTime", "pluralTimes") }), `${SUB};${CUT}`));
+    c.append(tx, playButton(track.uri));
     return c;
   }
 
@@ -1141,16 +1492,16 @@
     // 2. Tres tarjetas
     const cards = el("div", null, "display:flex;gap:12px;flex-wrap:wrap");
     cards.append(
-      card("minutos escuchados", String(Math.round(s.listenedMs / 60000)), tr(s.listenedMs, p?.listenedMs, "count")),
-      card("escuchas válidas", String(s.valid), tr(s.valid, p?.valid, "count")),
-      card("saltadas", total ? `${s.skipped} (${Math.round((s.skipped / total) * 100)} %)` : "0", tr(skipRate(s), p && skipRate(p), "rate"))
+      card(t("cardListenedMinutes"), String(Math.round(s.listenedMs / 60000)), tr(s.listenedMs, p?.listenedMs, "count")),
+      card(t("cardValidListens"), String(s.valid), tr(s.valid, p?.valid, "count")),
+      card(t("cardSkipped"), total ? `${s.skipped} (${Math.round((s.skipped / total) * 100)} %)` : "0", tr(skipRate(s), p && skipRate(p), "rate"))
     );
 
     // 3. Top 5 artistas y top 5 pistas, en dos columnas (una sola si la ventana es estrecha)
     const tops = el("div", null, "display:flex;gap:24px;flex-wrap:wrap");
     tops.append(
-      topList("Top artistas", s.topArtists, (a) => a.name),
-      topList("Top pistas", s.topTracks, (t) => (t.artists ? `${t.name} · ${t.artists}` : t.name))
+      topList(t("topArtists"), s.topArtists, (a) => a.name),
+      topList(t("topTracks"), s.topTracks, (t) => (t.artists ? `${t.name} · ${t.artists}` : t.name))
     );
 
     // 4. Tu semana sonora (B): mapa + sesiones + racha
@@ -1160,22 +1511,22 @@
     const week = el("div", null, "display:flex;flex-direction:column;gap:12px");
     const wcards = el("div", null, "display:flex;gap:12px;flex-wrap:wrap");
     wcards.append(
-      card(ses.count === 1 ? "sesión" : "sesiones", String(ses.count), tr(ses.count, pses?.count, "count")),
+      card(ses.count === 1 ? t("cardSessionSingular") : t("cardSessionPlural"), String(ses.count), tr(ses.count, pses?.count, "count")),
       // Sin sesiones, avgMs = 0 significa «no hay media», no «media de 0»: sin flecha (revisión final, I1).
-      card(`de media · máx. ${fmtMin(ses.maxMs)}`, fmtMin(ses.avgMs), tr(ses.count ? ses.avgMs : null, pses?.count ? pses.avgMs : null, "count")),
-      card(`días seguidos · récord ${st.best}`, `🔥 ${st.current}`)
+      card(t("cardAvgMax", { max: fmtMin(ses.maxMs) }), fmtMin(ses.avgMs), tr(ses.count ? ses.avgMs : null, pses?.count ? pses.avgMs : null, "count")),
+      card(t("cardStreak", { best: st.best }), `🔥 ${st.current}`)
     );
-    const legend = el("div", "Cada casilla es una hora del día (columnas 0 h – 23 h) de cada día de la semana (filas L – D). Más intensa = más minutos de música.", SUB);
+    const legend = el("div", t("heatmapLegend"), SUB);
     week.append(legend, heatGrid(heatmap(store.records, range, now), rows), wcards);
 
-    if (w && !anyArrow) trendLegend.textContent = "Sin tendencias: en el periodo anterior no sonó música.";
+    if (w && !anyArrow) trendLegend.textContent = t("trendsNoData");
     const past = core.onThisDay(store.records, now); // D-024: solo si hay datos de esa fecha
-    body.replaceChildren(...(past ? [onThisDayCard(past)] : []), trendLegend, cards, tops, section("Tu semana sonora", week));
+    body.replaceChildren(...(past ? [onThisDayCard(past)] : []), trendLegend, cards, tops, section(t("cardWeeklySound"), week));
   }
 
   // ─── Pestaña «Limpieza» (A1) ───
-  const VIEWS = [["summary", "Resumen"], ["habits", "Cómo escuchas"], ["cleanup", "Limpieza"], ["memories", "Recuerdos"]];
-  const SHORTCUTS = [["all", "Todo"], ["yearAgoMonth", "Este mes hace un año"], ["lastSummer", "Verano pasado"], ["sixMonths", "Últimos 6 meses"]];
+  const VIEWS = [["summary", t("tabSummary")], ["habits", t("tabHabits")], ["cleanup", t("tabCleanup")], ["memories", t("tabMemories")]];
+  const SHORTCUTS = [["all", t("memoriesShortcutAll")], ["yearAgoMonth", t("memoriesShortcutYearAgo")], ["lastSummer", t("memoriesShortcutLastSummer")], ["sixMonths", t("memoriesShortcutSixMonths")]];
   // Pestañas = texto subrayado, para no confundirlas con los chips de rango (que son píldoras).
   const TAB_ON = "background:none;border-radius:0;padding:6px 2px;color:var(--spice-text);border-bottom:2px solid var(--spice-button)";
   const TAB_OFF = "background:none;border-radius:0;padding:6px 2px;color:var(--spice-subtext);border-bottom:2px solid transparent";
@@ -1186,7 +1537,7 @@
       // playUri devuelve una promesa: si falla, se avisa en consola sin romper el panel.
       Spicetify.Player.playUri(uri)?.catch?.((e) => console.warn(TAG, "no se pudo reproducir", e));
     });
-    play.title = "Reproducir";
+    play.title = t("btnPlay");
     return play;
   }
 
@@ -1194,9 +1545,9 @@
   function trackRows(items, stat, empty) {
     const box = el("div", null, "display:flex;flex-direction:column;gap:6px");
     if (!items.length) box.append(el("div", empty, SUB));
-    for (const t of items) {
+    for (const it of items) {
       const row = el("div", null, "display:flex;align-items:center;gap:10px;font-size:13px");
-      row.append(playButton(t.uri), el("span", t.artists ? `${t.name} · ${t.artists}` : t.name, `${CUT};flex:1;min-width:0`), el("span", stat(t), "flex:none;color:var(--spice-subtext)"));
+      row.append(playButton(it.uri), el("span", it.artists ? `${it.name} · ${it.artists}` : it.name, `${CUT};flex:1;min-width:0`), el("span", stat(it), "flex:none;color:var(--spice-subtext)"));
       box.append(row);
     }
     return box;
@@ -1213,11 +1564,11 @@
 
   function playlistRows(items) {
     const box = el("div", null, "display:flex;flex-direction:column;gap:6px");
-    if (!items.length) box.append(el("div", `Aparece cuando una playlist suma ${PLAYLIST_MIN} escuchas.`, SUB));
+    if (!items.length) box.append(el("div", t("cleanupPlaylistsEmpty", { min: PLAYLIST_MIN }), SUB));
     for (const p of items) {
       const name = el("span", `Playlist …${p.uri.slice(-6)}`, `${CUT};flex:1;min-width:0`); // respaldo
       const row = el("div", null, "display:flex;gap:10px;font-size:13px");
-      row.append(name, el("span", `${Math.round(p.rate * 100)} % saltadas (${p.skipped}/${p.plays})`, "flex:none;color:var(--spice-subtext)"));
+      row.append(name, el("span", t("cleanupSkipRate", { pct: Math.round(p.rate * 100), skipped: p.skipped, plays: p.plays }), "flex:none;color:var(--spice-subtext)"));
       box.append(row);
       playlistName(p.uri).then((n) => n && (name.textContent = n)); // se cambia el MISMO span cuando llegue
     }
@@ -1225,14 +1576,14 @@
   }
 
   // ─── Pestaña «Cómo escuchas» (C) ───
-  const SOURCE_LABELS = { playlist: "Playlists", album: "Álbumes", artist: "Artistas", track: "Canciones sueltas", other: "Otros (Tus me gusta, radio…)" };
+  const SOURCE_LABELS = { playlist: t("sourcePlaylist"), album: t("sourceAlbum"), artist: t("sourceArtist"), track: t("sourceTrack"), other: t("sourceOther") };
   const SOURCE_SHADES = { playlist: 1, album: 0.75, artist: 0.5, track: 0.3, other: 0.15 }; // un solo color del tema, distintas intensidades
 
   function renderHabits(body, store, range) {
     const now = Date.now();
     const h = habits(store.records, range, now);
     if (!h.enough) {
-      body.replaceChildren(el("div", `Necesita al menos ${HABITS_MIN} escuchas en este rango (llevas ${h.n}). Prueba con «7 días» o «30 días».`, SUB));
+      body.replaceChildren(el("div", t("habitsNeedMore", { min: HABITS_MIN, current: h.n }), SUB));
       return;
     }
     // Insignias: la regla y la cifra van en el title (al pasar el ratón): explicable, no «personalidad».
@@ -1242,23 +1593,23 @@
       chip.title = b.rule;
       badges.append(chip);
     }
-    if (!h.badges.length) badges.append(el("span", "Sin insignias en este rango: ningún hábito destaca todavía.", SUB));
+    if (!h.badges.length) badges.append(el("span", t("habitsNoBadges"), SUB));
 
     const dash = (x, f) => (x == null ? "—" : f(x)); // null → «—» (no hay con qué calcularlo)
     // Tendencias: solo si el periodo anterior también llega a HABITS_MIN (si no, sus cifras no significan nada).
     let { w, legend: trendLegend } = trendSetup(store, range, now);
     const ph = w && habits(w.records, range, w.now);
-    if (w && !ph.enough) trendLegend = el("div", `Sin tendencias: el periodo anterior tiene menos de ${HABITS_MIN} escuchas (${ph.n}).`, SUB);
+    if (w && !ph.enough) trendLegend = el("div", t("trendsIncomplete", { date: new Date(w.now).toLocaleDateString() }), SUB);
     const tr = (cur, prev, kind) => (ph?.enough ? trend(cur, prev, kind) : null);
     const cards = el("div", null, "display:flex;gap:12px;flex-wrap:wrap");
     cards.append(
-      card(`de cada canción · ${h.completed} enteras, ${h.partial} a medias, ${h.skipped} saltadas`, dash(h.attention, pct), tr(h.attention, ph?.attention, "rate")),
-      card("antes de saltar (mediana)", dash(h.patienceMs, fmtSec), tr(h.patienceMs, ph?.patienceMs, "sec")),
+      card(t("habitsCardAttention", { completed: h.completed, partial: h.partial, skipped: h.skipped }), dash(h.attention, pct), tr(h.attention, ph?.attention, "rate")),
+      card(t("habitsCardPatience"), dash(h.patienceMs, fmtSec), tr(h.patienceMs, ph?.patienceMs, "sec")),
       // Una cifra grande y la otra en la etiqueta: «x % / y %» no cabía y se partía en dos líneas.
       h.shuffleSkip.off != null
-        ? card(`saltas sin aleatorio · con aleatorio: ${dash(h.shuffleSkip.on, pct)}`, pct(h.shuffleSkip.off))
-        : card("saltas con aleatorio · sin aleatorio: —", dash(h.shuffleSkip.on, pct)),
-      card(`repites · ${dash(h.repeatShare, (r) => pct(1 - r))} descubres`, dash(h.repeatShare, pct), tr(h.repeatShare, ph?.repeatShare, "rate"))
+        ? card(t("habitsCardShuffleOff", { rate: dash(h.shuffleSkip.on, pct) }), pct(h.shuffleSkip.off))
+        : card(t("habitsCardShuffleOn"), dash(h.shuffleSkip.on, pct)),
+      card(t("habitsCardRepeat", { discover: dash(h.repeatShare, (r) => pct(1 - r)) }), dash(h.repeatShare, pct), tr(h.repeatShare, ph?.repeatShare, "rate"))
     );
 
     // Desde dónde: barra apilada + leyenda
@@ -1279,16 +1630,16 @@
     from.append(bar, legend);
 
     body.replaceChildren(
-      el("div", `Calculado con ${h.n} escuchas de este rango. Pasa el ratón por una insignia para ver su regla.`, SUB),
+      el("div", t("habitsCalculatedWith", { n: h.n }), SUB),
       trendLegend,
       badges,
       cards,
-      section("Desde dónde pones la música", from)
+      section(t("habitsSectionSource"), from)
     );
   }
 
   // ─── Pestaña «Recuerdos» (D-024) ───
-  const fmtDate = (ms) => new Date(ms).toLocaleDateString("es-ES");
+  const fmtDate = (ms) => new Date(ms).toLocaleDateString(LOCALE === "es" ? "es-ES" : "en-US");
   // Clic que redibuja el cuerpo: se aplaza a después de que el clic termine de subir. Si se quitara el
   // elemento pulsado DURANTE el clic, el overlay del PopupModal creería que se pulsó fuera y cerraría (Error #6).
   const later = (fn) => setTimeout(fn, 0);
@@ -1296,10 +1647,10 @@
   async function queueAll(uris) {
     try {
       await Spicetify.addToQueue(uris.map((uri) => ({ uri })));
-      Spicetify.showNotification(`Añadidas ${uris.length} canciones a la cola`);
+      Spicetify.showNotification(t("notifQueueOk", { count: uris.length }));
     } catch (e) {
       console.warn(TAG, "no se pudo añadir a la cola", e);
-      Spicetify.showNotification("No se pudo añadir a la cola", true);
+      Spicetify.showNotification(t("notifQueueFailed"), true);
     }
   }
 
@@ -1308,10 +1659,10 @@
     const { from, to } = core.dayRange(sel.from, sel.to);
     const m = core.memories(store.records, from, to, store.observingSince, Date.now());
     const blocks = [];
-    if (m.clippedFrom > from) blocks.push(el("div", `Antes del ${fmtDate(store.observingSince)} no hay datos: la extensión aún no observaba.`, SUB));
-    const totals = el("div", `${m.days.length} día${m.days.length === 1 ? "" : "s"} · ${fmtMin(m.agg.listenedMs)} · ${m.agg.valid} escuchas · observado desde ${fmtDate(store.observingSince)}`, SUB);
+    if (m.clippedFrom > from) blocks.push(el("div", t("memoriesNoDataBefore", { date: fmtDate(store.observingSince) }), SUB));
+    const totals = el("div", t("memoriesTotals", { days: m.days.length, days_plural: pluralize(m.days.length, "pluralDay", "pluralDays"), minutes: fmtMin(m.agg.listenedMs), valid: m.agg.valid, since: fmtDate(store.observingSince) }), SUB);
     if (!m.agg.valid) {
-      blocks.push(el("div", "En esas fechas no sonó música (o la extensión no la vio).", SUB), totals);
+      blocks.push(el("div", t("memoriesNoMusic"), SUB), totals);
       body.replaceChildren(...blocks);
       return;
     }
@@ -1319,18 +1670,18 @@
     const s = m.song;
     const hero = el("div", null, "display:flex;align-items:center;gap:14px;background:var(--spice-card);border-radius:8px;padding:16px");
     const txt = el("div", null, "flex:1;min-width:0;display:flex;flex-direction:column;gap:2px");
-    txt.append(el("div", "La canción de ese periodo", SUB), el("div", s.name, `font-size:20px;font-weight:700;${CUT}`),
-      el("div", `${s.artists} · ${s.count} escucha${s.count === 1 ? "" : "s"} · sonó sobre todo de ${s.slot}`, `${SUB};${CUT}`));
+    txt.append(el("div", t("memoriesHeroTitle"), SUB), el("div", s.name, `font-size:20px;font-weight:700;${CUT}`),
+      el("div", t("memoriesHeroSubtitle", { artists: s.artists, count: s.count, count_plural: pluralize(s.count, "pluralTime", "pluralTimes"), slot: s.slot }), `${SUB};${CUT}`));
     hero.append(txt, playButton(s.uri, "padding:10px 16px;font-size:16px"));
     blocks.push(hero);
     // Descubrimientos: 3 visibles + «y N más».
     if (m.discoveries.length) {
       const disc = trackRows(m.discoveries.slice(0, 3), (t) => `${t.count}`, "");
-      if (m.discoveries.length > 3) disc.append(el("div", `y ${m.discoveries.length - 3} más`, SUB));
-      blocks.push(section(`${m.discoveriesTitle} · ${m.discoveries.length}`, disc));
+      if (m.discoveries.length > 3) disc.append(el("div", t("memoriesDiscoveriesMore", { more: m.discoveries.length - 3 }), SUB));
+      blocks.push(section(t("memoriesDiscoveriesTitle", { title: m.discoveriesTitle, count: m.discoveries.length }), disc));
     }
     const tops = el("div", null, "display:flex;gap:24px;flex-wrap:wrap");
-    tops.append(topList("Top pistas", m.agg.topTracks, (t) => `${t.name} · ${t.artists}`, true), topList("Top artistas", m.agg.topArtists, (a) => a.name));
+    tops.append(topList(t("memoriesTopTracks"), m.agg.topTracks, (t) => `${t.name} · ${t.artists}`, true), topList(t("memoriesTopArtists"), m.agg.topArtists, (a) => a.name));
     blocks.push(tops);
     // Un día: sus 24 horas. Varios: una barra por día; pulsar una = ver ese día.
     // ponytail: con años de rango las barras se estrechan a <1 px; agrupar por semanas/meses si molesta.
@@ -1339,7 +1690,7 @@
       const hmax = Math.max(1, ...m.agg.byHour);
       m.agg.byHour.forEach((v, h) => {
         const b = el("div", null, `flex:1;min-width:0;height:${Math.max(v ? 8 : 2, (v / hmax) * 100)}%;background:${v ? "var(--spice-button)" : "var(--spice-card)"};border-radius:2px 2px 0 0`);
-        b.title = `${h} h · ${v} escucha${v === 1 ? "" : "s"}`;
+        b.title = `${h} h · ${v} ${pluralize(v, "pluralTime", "pluralTimes")}`;
         bars.append(b);
       });
       // Etiquetas con el MISMO reparto que las barras (flex:1 + gap 2px): cada «h» cae bajo su barra.
@@ -1347,7 +1698,7 @@
       for (let h = 0; h < 24; h++) axis.append(el("span", h % 6 === 0 ? `${h} h` : "", "flex:1;min-width:0;white-space:nowrap;overflow:visible"));
       const hours = el("div", null, "display:flex;flex-direction:column;gap:4px");
       hours.append(bars, axis);
-      blocks.push(section(`${fmtDate(m.days[0].start)}, hora a hora`, hours));
+      blocks.push(section(t("memoriesSingleDay", { date: fmtDate(m.days[0].start) }), hours));
     } else {
       const dmax = Math.max(1, ...m.days.map((d) => d.ms));
       for (const d of m.days) {
@@ -1356,10 +1707,10 @@
         b.addEventListener("click", () => later(() => pickDay(d.start)));
         bars.append(b);
       }
-      blocks.push(section("Cada barra es un día · pulsa una para verlo hora a hora", bars));
+      blocks.push(section(t("memoriesMultiDay"), bars));
     }
     const foot = el("div", null, "display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap");
-    foot.append(totals, button("Poner todo en la cola", OFF, () => queueAll(m.queue)));
+    foot.append(totals, button(t("memoriesBtnQueue"), OFF, () => queueAll(m.queue)));
     blocks.push(foot);
     body.replaceChildren(...blocks);
   }
@@ -1367,11 +1718,11 @@
   function renderCleanup(body, store) {
     const now = Date.now();
     const c = cleanup(store.records, now);
-    const ago = (t) => Math.floor((now - t) / 86400000);
+    const ago = (x) => Math.floor((now - x) / 86400000);
     body.replaceChildren(
-      section("🧹 Siempre las saltas", trackRows(c.alwaysSkipped, (t) => `⏭ ${t.skips}`, `Aparece cuando saltas la misma canción ${SKIP_MIN} veces sin escucharla nunca entera.`)),
-      section("🔁 Las echas de menos", trackRows(c.missed, (t) => `✓ ${t.valid} · hace ${ago(t.lastAt)} d`, `Aparece cuando una canción que escuchaste ${MISSED_MIN_VALID} veces o más lleva más de ${MISSED_DAYS} días sin sonar.`)),
-      section("📋 Cuánto saltas en cada playlist", playlistRows(c.playlists))
+      section(t("cleanupAlwaysSkipped"), trackRows(c.alwaysSkipped, (it) => t("cleanupSkipCount", { skips: it.skips }), t("cleanupAlwaysSkippedEmpty", { min: SKIP_MIN }))),
+      section(t("cleanupMissed"), trackRows(c.missed, (it) => t("cleanupMissedStat", { valid: it.valid, daysAgo: ago(it.lastAt) }), t("cleanupMissedEmpty", { minValid: MISSED_MIN_VALID, missedDays: MISSED_DAYS }))),
+      section(t("cleanupPlaylists"), playlistRows(c.playlists))
     );
   }
 
@@ -1386,7 +1737,7 @@
     const savedRange = Spicetify.LocalStorage.get(RANGE_KEY);
     let range = savedRange != null && Object.hasOwn(RANGE_DAYS, savedRange) ? savedRange : "today"; // hasOwn: «in» aceptaría "toString"
     let view = "summary";
-    new Spicetify.Topbar.Button("Listening Intelligence", ICON_SVG, () => {
+    new Spicetify.Topbar.Button(t("extensionName"), ICON_SVG, () => {
       // El panel se construye en cada clic: siempre muestra los datos del momento.
       const COL = "display:flex;flex-direction:column;gap:20px";
       const root = el("div", null, `${COL};color:var(--spice-text)`);
@@ -1402,7 +1753,7 @@
       const dateIn = () => {
         const wrap = el("div", null, "position:relative;display:flex;align-items:center;gap:4px");
         const text = el("input", null, "width:96px;background:var(--spice-card);color:var(--spice-text);border:1px solid transparent;border-radius:4px;padding:6px 8px;font-size:13px");
-        text.placeholder = "dd/mm/aaaa";
+        text.placeholder = t("memoriesDatePlaceholder");
         const picker = el("input", null, "position:absolute;left:0;bottom:0;width:0;height:0;opacity:0;border:0;padding:0");
         picker.type = "date";
         picker.tabIndex = -1;
@@ -1430,7 +1781,7 @@
           picker.value = field.ymd;
           picker.showPicker?.(); // sin showPicker (Chromium antiguo) se escribe a mano
         });
-        cal.title = "Elegir en el calendario";
+        cal.title = t("btnCalendar");
         wrap.append(text, cal, picker);
         return field;
       };
@@ -1489,7 +1840,7 @@
       header.append(tabsRow, chipsRow, memRow);
       root.append(header, body, footer.foot);
       setView(view);
-      Spicetify.PopupModal.display({ title: "Listening Intelligence", content: root, isLarge: true });
+      Spicetify.PopupModal.display({ title: t("extensionName"), content: root, isLarge: true });
     });
   }
 
