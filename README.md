@@ -6,7 +6,7 @@
 
 A [Spicetify](https://spicetify.app) extension that records **what, when and how you listen** on Spotify and shows it in a panel. Everything stays on your machine.
 
-> **Status: v0.1 beta.** It works and has 92 tests, but the history has only been tried with a few days of real use. The interface is in Spanish.
+> **Status: v0.2.** 95 tests, in daily use since November 2026. The interface is in **English or Spanish**, following Spotify's language.
 
 ## What it does
 
@@ -97,7 +97,7 @@ A record:
 All code lives in a single file, in layers: pure logic on top (exported as `core`, no Spotify needed), capture and storage in the middle, interface at the bottom.
 
 ```bash
-npm test      # 92 tests: pure logic + end-to-end against a simulated Spotify
+npm test      # 95 tests: pure logic + end-to-end against a simulated Spotify
 ```
 
 Node 20 or newer. No dependencies.
@@ -111,7 +111,7 @@ node --experimental-websocket tools/cdp.js 'ListeningIntelligence.store.records.
 
 ⚠️ With the debugging port open, any program on your machine can control Spotify. Close it when done.
 
-Code comments cite identifiers like `D-024` or `Error #6`: they come from an internal design journal that is not part of the repository. Comments and the UI are in Spanish.
+Code comments cite identifiers like `D-024` or `Error #6`: they come from an internal design journal that is not part of the repository. Code comments are in Spanish; the UI is translated (`I18N` dictionary + `t()`, checked by `tests/i18n.test.js`).
 
 ## Known limitations
 

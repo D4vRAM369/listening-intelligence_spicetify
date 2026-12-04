@@ -1,6 +1,6 @@
 {
   "name": "listening-intelligence",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Spicetify extension that logs what, when and how you listen on Spotify and shows stats, habits, trends and memories. 100% local.",
   "main": "listening-intelligence.js",
   "private": true,
