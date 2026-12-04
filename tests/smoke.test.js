@@ -43,7 +43,8 @@ async function boot(disk, clock, initialState = null, opts = {}) {
     PopupModal: { display: (o) => (L.modal = o) },
   };
   const document = { createElement: fakeEl };
-  const ctx = { Spicetify, window: win, document, console: { log() {}, warn() {}, error() {} }, setTimeout, Date: FakeDate, navigator: {} };
+  const testLocale = process.env.LISTENING_INTELLIGENCE_LOCALE || "en";
+  const ctx = { Spicetify, window: win, document, console: { log() {}, warn() {}, error() {} }, setTimeout, Date: FakeDate, navigator: { language: testLocale } };
   if (opts.idb) ctx.indexedDB = opts.idb;
   vm.runInNewContext(SRC, ctx);
   for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0)); // main() es asíncrona (D-023): espera a que termine de cargar
