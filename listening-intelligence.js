@@ -181,6 +181,8 @@
       memoriesHeroSubtitle: "{{artists}} · {{count}} {{count_plural}} · mostly played in the {{slot}}",
       memoriesDiscoveriesTitle: "{{title}} · {{count}}",
       memoriesDiscoveriesMore: "and {{more}} more",
+      memoriesDiscoveriesNew: "New since observing started",
+      memoriesDiscoveriesPeriod: "You discovered in that period",
       memoriesTopTracks: "Top tracks",
       memoriesTopArtists: "Top artists",
       memoriesSingleDay: "{{date}}, hour by hour",
@@ -349,6 +351,8 @@
       memoriesHeroSubtitle: "{{artists}} · {{count}} {{count_plural}} · sonó sobre todo de {{slot}}",
       memoriesDiscoveriesTitle: "{{title}} · {{count}}",
       memoriesDiscoveriesMore: "y {{more}} más",
+      memoriesDiscoveriesNew: "Nuevas desde que se observa",
+      memoriesDiscoveriesPeriod: "Descubriste en ese periodo",
       memoriesTopTracks: "Top pistas",
       memoriesTopArtists: "Top artistas",
       memoriesSingleDay: "{{date}}, hora a hora",
@@ -973,8 +977,8 @@ function fmtMin(ms) {
       slots.set(r.uri, sl);
     }
     const ranked = [...plays.values()].sort(byPlays);
-    const t = agg.topTracks[0];
-    const song = t ? { ...t, slot: Object.entries(slots.get(t.uri)).sort((a, b) => b[1] - a[1])[0][0] } : null;
+    const top = agg.topTracks[0]; // «top» y no «t»: «t» taparía a la función de traducción t() (Error #15)
+    const song = top ? { ...top, slot: Object.entries(slots.get(top.uri)).sort((a, b) => b[1] - a[1])[0][0] } : null;
     const days = [];
     for (const d = new Date(clippedFrom); d.getTime() < to; d.setDate(d.getDate() + 1)) {
       days.push({ start: d.getTime(), ms: dayMs.get(ymd(d.getTime())) ?? 0 }); // setDate: un día natural aunque dure 23 o 25 h
@@ -985,7 +989,7 @@ function fmtMin(ms) {
       clippedFrom,
       song,
       discoveries: ranked.filter((p) => inRange(firstValid.get(p.uri))),
-      discoveriesTitle: from < lim.getTime() ? "Nuevas desde que se observa" : "Descubriste en ese periodo",
+      discoveriesTitle: from < lim.getTime() ? t("memoriesDiscoveriesNew") : t("memoriesDiscoveriesPeriod"),
       agg,
       days,
       queue: ranked.slice(0, QUEUE_MAX).map((p) => p.uri),
@@ -1380,7 +1384,7 @@ function fmtMin(ms) {
   // rows = qué días (0 = lunes) se dibujan: los 7, o solo hoy con el rango «Hoy».
   function heatGrid(m, rows) {
     const max = Math.max(1, ...rows.flatMap((i) => m[i])); // el 1 evita dividir entre 0 sin datos
-    const grid = el("div", null, "display:grid;grid-template-columns:20px repeat(24,1fr) 64px;gap:2px;align-items:center;font-size:11px;color:var(--spice-subtext)");
+    const grid = el("div", null, "display:grid;grid-template-columns:auto repeat(24,1fr) 64px;gap:2px;align-items:center;font-size:11px;color:var(--spice-subtext)");
     grid.append(el("span")); // esquina vacía
     // Horas cada 3, CON «h»: sin ella, «18» se leía como el día 18 del mes (feedback de uso).
     for (let h = 0; h < 24; h++) grid.append(el("span", h % 3 === 0 ? `${h} h` : "", "white-space:nowrap"));
