@@ -86,12 +86,15 @@
       range30d: "30 days",
 
       // UI - Summary cards
+      cardListenedMinute: "minute listened",
       cardListenedMinutes: "minutes listened",
+      cardValidListen: "valid listen",
       cardValidListens: "valid listens",
       cardSkipped: "skipped",
       cardSessionSingular: "session",
       cardSessionPlural: "sessions",
       cardAvgMax: "avg · max {{max}}",
+      cardStreakSingular: "streak day · record {{best}}",
       cardStreak: "streak days · record {{best}}",
       cardOnThisDay: "On this day, {{label}}",
       cardListeningTo: "You were listening to {{name}} · {{artists}} ({{count}} {{count_plural}})",
@@ -104,13 +107,16 @@
       // UI - Heatmap
       heatmapLegend: "Each cell is an hour of the day (columns 0h–23h) for each day of the week (rows Mon–Sun). More intense = more minutes of music.",
       dayLabels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+      dayNames: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
       cardWeeklySound: "Your weekly sound",
 
       // UI - Footer
-      footerObserving: "Observing since {{date}} · {{count}} records · {{backup}}",
+      footerObserving: "Observing since {{date}} · {{count}} {{records}} · {{backup}}",
       btnExport: "Export",
       btnImport: "Import",
       btnDelete: "Delete",
+      btnPlay: "Play",
+      btnCalendar: "Pick from the calendar",
       btnDeleteConfirm: "Sure? Click again",
       backupNever: "No backup yet: use Export",
       backupToday: "Last backup: today",
@@ -170,9 +176,9 @@
       // UI - Memories
       memoriesNoDataBefore: "Before {{date}} there's no data: the extension wasn't observing yet.",
       memoriesNoMusic: "No music played in those dates (or the extension didn't see it).",
-      memoriesTotals: "{{days}} day{{days_plural}} · {{minutes}} · {{valid}} listens · observing since {{since}}",
+      memoriesTotals: "{{days}} {{days_plural}} · {{minutes}} · {{valid}} {{valid_plural}} · observing since {{since}}",
       memoriesHeroTitle: "The song of that period",
-      memoriesHeroSubtitle: "{{artists}} · {{count}} listen{{count_plural}} · mostly played in the {{slot}}",
+      memoriesHeroSubtitle: "{{artists}} · {{count}} {{count_plural}} · mostly played in the {{slot}}",
       memoriesDiscoveriesTitle: "{{title}} · {{count}}",
       memoriesDiscoveriesMore: "and {{more}} more",
       memoriesTopTracks: "Top tracks",
@@ -182,7 +188,6 @@
       memoriesBtnQueue: "Add all to queue",
       memoriesSlotMorning: "morning",
       memoriesSlotAfternoon: "afternoon",
-      memoriesSlotEvening: "evening",
       memoriesSlotNight: "night",
       memoriesSlotDawn: "dawn",
       memoriesShortcutAll: "All",
@@ -205,6 +210,10 @@
       pluralTime: "time",
       pluralDays: "days",
       pluralDay: "day",
+      pluralListens: "listens",
+      pluralListen: "listen",
+      pluralRecords: "records",
+      pluralRecord: "record",
     },
     es: {
       // General
@@ -245,12 +254,15 @@
       range30d: "30 días",
 
       // UI - Summary cards
+      cardListenedMinute: "minuto escuchado",
       cardListenedMinutes: "minutos escuchados",
+      cardValidListen: "escucha válida",
       cardValidListens: "escuchas válidas",
       cardSkipped: "saltadas",
       cardSessionSingular: "sesión",
       cardSessionPlural: "sesiones",
       cardAvgMax: "de media · máx. {{max}}",
+      cardStreakSingular: "día seguido · récord {{best}}",
       cardStreak: "días seguidos · récord {{best}}",
       cardOnThisDay: "Tal día como hoy, {{label}}",
       cardListeningTo: "Escuchabas {{name}} · {{artists}} ({{count}} {{count_plural}})",
@@ -263,13 +275,16 @@
       // UI - Heatmap
       heatmapLegend: "Cada casilla es una hora del día (columnas 0 h – 23 h) de cada día de la semana (filas L – D). Más intensa = más minutos de música.",
       dayLabels: ["L", "M", "X", "J", "V", "S", "D"],
+      dayNames: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
       cardWeeklySound: "Tu semana sonora",
 
       // UI - Footer
-      footerObserving: "Observando desde {{date}} · {{count}} registros · {{backup}}",
+      footerObserving: "Observando desde {{date}} · {{count}} {{records}} · {{backup}}",
       btnExport: "Exportar",
       btnImport: "Importar",
       btnDelete: "Borrar",
+      btnPlay: "Reproducir",
+      btnCalendar: "Elegir en el calendario",
       btnDeleteConfirm: "¿Seguro? Pulsa otra vez",
       backupNever: "Sin copia de seguridad todavía: usa Exportar",
       backupToday: "Última copia: hoy",
@@ -329,9 +344,9 @@
       // UI - Memories
       memoriesNoDataBefore: "Antes del {{date}} no hay datos: la extensión aún no observaba.",
       memoriesNoMusic: "En esas fechas no sonó música (o la extensión no la vio).",
-      memoriesTotals: "{{days}} día{{days_plural}} · {{minutes}} · {{valid}} escuchas · observado desde {{since}}",
+      memoriesTotals: "{{days}} {{days_plural}} · {{minutes}} · {{valid}} {{valid_plural}} · observado desde {{since}}",
       memoriesHeroTitle: "La canción de ese periodo",
-      memoriesHeroSubtitle: "{{artists}} · {{count}} escucha{{count_plural}} · sonó sobre todo de {{slot}}",
+      memoriesHeroSubtitle: "{{artists}} · {{count}} {{count_plural}} · sonó sobre todo de {{slot}}",
       memoriesDiscoveriesTitle: "{{title}} · {{count}}",
       memoriesDiscoveriesMore: "y {{more}} más",
       memoriesTopTracks: "Top pistas",
@@ -341,7 +356,6 @@
       memoriesBtnQueue: "Poner todo en la cola",
       memoriesSlotMorning: "mañana",
       memoriesSlotAfternoon: "tarde",
-      memoriesSlotEvening: "tarde",
       memoriesSlotNight: "noche",
       memoriesSlotDawn: "madrugada",
       memoriesShortcutAll: "Todo",
@@ -364,6 +378,10 @@
       pluralTime: "vez",
       pluralDays: "días",
       pluralDay: "día",
+      pluralListens: "escuchas",
+      pluralListen: "escucha",
+      pluralRecords: "registros",
+      pluralRecord: "registro",
     }
   };
 
@@ -787,7 +805,7 @@ function fmtMin(ms) {
     // Insignias: cada una lleva su regla y su cifra (explicable, no «personalidad»).
     const b = [];
     if (h.patienceMs != null && h.patienceMs < FAST_SKIP_S * 1000)
-      b.push({ id: "fastSkip", label: t("badgeFastSkip"), rule: t("badgeFastSkipRule", { sec: fmtSec(h.patienceMs), fastSkipS: FAST_SKIP_S }) });
+      b.push({ id: "fastSkip", label: t("badgeFastSkip"), rule: t("badgeFastSkipRule", { sec: fmtSec(h.patienceMs), threshold: FAST_SKIP_S }) });
     if (h.repeatShare != null && h.repeatShare >= REPEAT_HIGH)
       b.push({ id: "repeat", label: t("badgeRepeat"), rule: t("badgeRepeatRule", { pct: pct(h.repeatShare), threshold: pct(REPEAT_HIGH) }) });
     if (h.repeatShare != null && 1 - h.repeatShare >= EXPLORE_HIGH)
@@ -863,7 +881,7 @@ function fmtMin(ms) {
       [n, unit] = [Math.round(((cur - prev) / prev) * 100), "%"];
     } else if (kind === "rate") [n, unit] = [Math.round((cur - prev) * 100), "pts"];
     else [n, unit] = [Math.trunc((cur - prev) / 100), "s"]; // décimas de segundo, truncadas como fmtSec
-    if (n === 0) return "= igual";
+    if (n === 0) return t("trendsEqual");
     if (unit === "pts" && Math.abs(n) === 1) unit = "pt"; // «1 pt», no «1 pts»
     const size = kind === "sec" ? fmtSec(Math.abs(n) * 100) : `${Math.abs(n)} ${unit}`;
     return `${n > 0 ? "▲" : "▼"} ${size}`;
@@ -1272,15 +1290,15 @@ function fmtMin(ms) {
     // Texto de un archivo → se fusiona con lo que hay. Devuelve un mensaje para el usuario.
     function importText(text) {
       const { store: incoming, dropped, corrupt } = core.parseStore(text, Date.now());
-      if (corrupt) return { ok: false, msg: "Archivo no válido: no se ha importado nada" };
+      if (corrupt) return { ok: false, msg: t("notifImportCorrupt") };
       const before = new Set(store.records.map((r) => r.id));
       const { store: merged, added } = core.mergeStores(store, incoming);
       store.records = merged.records;
       store.observingSince = merged.observingSince;
       meta = { ...meta, observingSince: store.observingSince };
       save(merged.records.filter((r) => !before.has(r.id)));
-      const extra = dropped ? ` · ${dropped} descartadas por inválidas` : "";
-      return { ok: true, msg: `Importadas ${added} escuchas nuevas · ${incoming.records.length - added} ya estaban${extra}` };
+      const extra = dropped ? t("notifDropped", { dropped }) : "";
+      return { ok: true, msg: t("notifImportOk", { added, existing: incoming.records.length - added, dropped: extra }) };
     }
 
     mountUI(store, { wipe, importText });
@@ -1459,7 +1477,7 @@ function fmtMin(ms) {
     actions.append(button(t("btnExport"), OFF, () => exportStore(store).then(() => update())), button(t("btnImport"), OFF, () => file.click()), del, file);
     foot.append(info, actions);
     const update = () =>
-      (info.textContent = t("footerObserving", { date: new Date(store.observingSince).toLocaleDateString(), count: store.records.length, backup: backupLine(Number(Spicetify.LocalStorage.get(BACKUP_KEY) ?? NaN), Date.now()) }));
+      (info.textContent = t("footerObserving", { date: new Date(store.observingSince).toLocaleDateString(), count: store.records.length, records: pluralize(store.records.length, "pluralRecord", "pluralRecords"), backup: backupLine(Number(Spicetify.LocalStorage.get(BACKUP_KEY) ?? NaN), Date.now()) }));
     return { foot, update };
   }
 
@@ -1492,8 +1510,8 @@ function fmtMin(ms) {
     // 2. Tres tarjetas
     const cards = el("div", null, "display:flex;gap:12px;flex-wrap:wrap");
     cards.append(
-      card(t("cardListenedMinutes"), String(Math.round(s.listenedMs / 60000)), tr(s.listenedMs, p?.listenedMs, "count")),
-      card(t("cardValidListens"), String(s.valid), tr(s.valid, p?.valid, "count")),
+      card(pluralize(Math.round(s.listenedMs / 60000), "cardListenedMinute", "cardListenedMinutes"), String(Math.round(s.listenedMs / 60000)), tr(s.listenedMs, p?.listenedMs, "count")),
+      card(pluralize(s.valid, "cardValidListen", "cardValidListens"), String(s.valid), tr(s.valid, p?.valid, "count")),
       card(t("cardSkipped"), total ? `${s.skipped} (${Math.round((s.skipped / total) * 100)} %)` : "0", tr(skipRate(s), p && skipRate(p), "rate"))
     );
 
@@ -1511,10 +1529,10 @@ function fmtMin(ms) {
     const week = el("div", null, "display:flex;flex-direction:column;gap:12px");
     const wcards = el("div", null, "display:flex;gap:12px;flex-wrap:wrap");
     wcards.append(
-      card(ses.count === 1 ? t("cardSessionSingular") : t("cardSessionPlural"), String(ses.count), tr(ses.count, pses?.count, "count")),
+      card(pluralize(ses.count, "cardSessionSingular", "cardSessionPlural"), String(ses.count), tr(ses.count, pses?.count, "count")),
       // Sin sesiones, avgMs = 0 significa «no hay media», no «media de 0»: sin flecha (revisión final, I1).
       card(t("cardAvgMax", { max: fmtMin(ses.maxMs) }), fmtMin(ses.avgMs), tr(ses.count ? ses.avgMs : null, pses?.count ? pses.avgMs : null, "count")),
-      card(t("cardStreak", { best: st.best }), `🔥 ${st.current}`)
+      card(t(st.current === 1 ? "cardStreakSingular" : "cardStreak", { best: st.best }), `🔥 ${st.current}`)
     );
     const legend = el("div", t("heatmapLegend"), SUB);
     week.append(legend, heatGrid(heatmap(store.records, range, now), rows), wcards);
@@ -1660,7 +1678,7 @@ function fmtMin(ms) {
     const m = core.memories(store.records, from, to, store.observingSince, Date.now());
     const blocks = [];
     if (m.clippedFrom > from) blocks.push(el("div", t("memoriesNoDataBefore", { date: fmtDate(store.observingSince) }), SUB));
-    const totals = el("div", t("memoriesTotals", { days: m.days.length, days_plural: pluralize(m.days.length, "pluralDay", "pluralDays"), minutes: fmtMin(m.agg.listenedMs), valid: m.agg.valid, since: fmtDate(store.observingSince) }), SUB);
+    const totals = el("div", t("memoriesTotals", { days: m.days.length, days_plural: pluralize(m.days.length, "pluralDay", "pluralDays"), minutes: fmtMin(m.agg.listenedMs), valid: m.agg.valid, valid_plural: pluralize(m.agg.valid, "pluralListen", "pluralListens"), since: fmtDate(store.observingSince) }), SUB);
     if (!m.agg.valid) {
       blocks.push(el("div", t("memoriesNoMusic"), SUB), totals);
       body.replaceChildren(...blocks);
@@ -1671,7 +1689,7 @@ function fmtMin(ms) {
     const hero = el("div", null, "display:flex;align-items:center;gap:14px;background:var(--spice-card);border-radius:8px;padding:16px");
     const txt = el("div", null, "flex:1;min-width:0;display:flex;flex-direction:column;gap:2px");
     txt.append(el("div", t("memoriesHeroTitle"), SUB), el("div", s.name, `font-size:20px;font-weight:700;${CUT}`),
-      el("div", t("memoriesHeroSubtitle", { artists: s.artists, count: s.count, count_plural: pluralize(s.count, "pluralTime", "pluralTimes"), slot: s.slot }), `${SUB};${CUT}`));
+      el("div", t("memoriesHeroSubtitle", { artists: s.artists, count: s.count, count_plural: pluralize(s.count, "pluralListen", "pluralListens"), slot: s.slot }), `${SUB};${CUT}`));
     hero.append(txt, playButton(s.uri, "padding:10px 16px;font-size:16px"));
     blocks.push(hero);
     // Descubrimientos: 3 visibles + «y N más».

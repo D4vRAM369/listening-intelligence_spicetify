@@ -174,7 +174,7 @@ test("panel: abre con un registro corrupto y cambia de rango (RF-06, RF-13, CA-0
   const root = s.L.modal.content;
   assert.equal(s.L.modal.title, "Listening Intelligence");
   let text = textOf(root);
-  assert.match(text, /1 registros/); // el corrupto se descartó, el panel abre igual
+  assert.match(text, /· 1 registro ·/); // el corrupto se descartó, el panel abre igual
   assert.match(text, /Sin escuchas válidas en este rango/); // «Hoy» está vacío
 
   assert.ok(click(root, findButton(root, "7 días")), "el chip pulsado debe seguir dentro del modal (Error #6)");
